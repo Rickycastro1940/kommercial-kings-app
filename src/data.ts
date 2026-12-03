@@ -19,8 +19,10 @@ export interface VideoPromoItem {
   id: string;
   title: string;
   duration: string;
+  sourceLabel: string;
   url: string;
   thumbnail: string;
+  featured?: boolean;
 }
 
 export const CONTACT = {
@@ -28,11 +30,22 @@ export const CONTACT = {
   whatsappNumber: "19549313745",
   phonePrimary: "954-931-3745",
   phoneSecondary: "954-931-3923",
-  website: "https://kommercialkingsmedia.com",
+  website: "https://kommercial-kings-site.vercel.app/",
   viceCityUrl: "https://vicecityconnect.floot.app",
   instagram: "https://www.instagram.com/kommercialkings/",
-  youtube: "https://www.youtube.com/@kommercialkings"
+  youtube: "https://www.youtube.com/@kommercialkings",
+  facebook: "https://www.facebook.com/KommercialKings",
+  threads: "https://www.threads.com/@kommercialkings",
+  tiktok: "https://www.tiktok.com/@kommercialkings"
 } as const;
+
+export const SOCIALS = [
+  { label: "Instagram", url: CONTACT.instagram },
+  { label: "YouTube", url: CONTACT.youtube },
+  { label: "Facebook", url: CONTACT.facebook },
+  { label: "Threads", url: CONTACT.threads },
+  { label: "TikTok", url: CONTACT.tiktok }
+] as const;
 
 export const STATS = [
   { value: "Since 1996", label: "30 years of voice & media craft" },
@@ -123,9 +136,42 @@ export const AUDIO_DEMOS: AudioDemoItem[] = [
 
 export const VIDEO_PROMOS: VideoPromoItem[] = [
   {
+    id: "W_MED8eRKcM",
+    title: "Chronixx Live in NYC Promo",
+    duration: "0:31",
+    sourceLabel: "YouTube Shorts · Event promo",
+    url: "https://www.youtube.com/watch?v=W_MED8eRKcM",
+    thumbnail: "https://i.ytimg.com/vi/W_MED8eRKcM/hqdefault.jpg"
+  },
+  {
+    id: "CboGGO5Y9FU",
+    title: "Mobil1 Lube Express — Fort Lauderdale, FL",
+    duration: "1:01",
+    sourceLabel: "YouTube Shorts · Commercial",
+    url: "https://www.youtube.com/watch?v=CboGGO5Y9FU",
+    thumbnail: "https://i.ytimg.com/vi/CboGGO5Y9FU/hqdefault.jpg"
+  },
+  {
+    id: "AObgUPfd7W8",
+    title: "ALL Black Block Party",
+    duration: "1:01",
+    sourceLabel: "YouTube Shorts · Event promo",
+    url: "https://www.youtube.com/watch?v=AObgUPfd7W8",
+    thumbnail: "https://i.ytimg.com/vi/AObgUPfd7W8/hqdefault.jpg"
+  },
+  {
+    id: "pV6luD6cV7Y",
+    title: "Lace and Feathers Affair — Nashville, TN Promo",
+    duration: "1:03",
+    sourceLabel: "YouTube Shorts · Event promo",
+    url: "https://www.youtube.com/watch?v=pV6luD6cV7Y",
+    thumbnail: "https://i.ytimg.com/vi/pV6luD6cV7Y/hqdefault.jpg"
+  },
+  {
     id: "Eft5axj5jMM",
     title: "Jahnice Black and White Affair 2026 Promo",
     duration: "1:03",
+    sourceLabel: "YouTube · Event promo",
     url: "https://www.youtube.com/watch?v=Eft5axj5jMM",
     thumbnail: "https://i.ytimg.com/vi/Eft5axj5jMM/hqdefault.jpg"
   },
@@ -133,6 +179,7 @@ export const VIDEO_PROMOS: VideoPromoItem[] = [
     id: "cG1rcfYoD0M",
     title: "Luciano Live in Norfolk VA Promo",
     duration: "1:00",
+    sourceLabel: "YouTube · Event promo",
     url: "https://www.youtube.com/watch?v=cG1rcfYoD0M",
     thumbnail: "https://i.ytimg.com/vi/cG1rcfYoD0M/hqdefault.jpg"
   },
@@ -140,14 +187,17 @@ export const VIDEO_PROMOS: VideoPromoItem[] = [
     id: "hd-KDK4cyKE",
     title: "64th West Indian Celebration in Hartford, CT",
     duration: "1:05",
+    sourceLabel: "YouTube · Event promo",
     url: "https://www.youtube.com/watch?v=hd-KDK4cyKE",
     thumbnail: "https://i.ytimg.com/vi/hd-KDK4cyKE/hqdefault.jpg"
   },
   {
     id: "Q9N4o34fluE",
-    title: "Love and Reggae ATL 2026 with Beres Hammond & Kes The Band",
+    title: "Love and Reggae ATL 2026 with Beres Hammond and Kes The Band",
     duration: "1:00",
+    sourceLabel: "YouTube · Event promo",
     url: "https://www.youtube.com/watch?v=Q9N4o34fluE",
-    thumbnail: "https://i.ytimg.com/vi/Q9N4o34fluE/hqdefault.jpg"
+    thumbnail: "https://i.ytimg.com/vi/Q9N4o34fluE/hqdefault.jpg",
+    featured: true
   }
 ];

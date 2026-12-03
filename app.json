@@ -29,7 +29,12 @@
       }
     },
     "plugins": [
-      "expo-av"
-    ]
+      "expo-audio"
+    ],
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/icon.png",
+      "name": "Kommercial Kings"
+    }
   }
 }

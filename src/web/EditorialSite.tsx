@@ -1,0 +1,346 @@
+import { Asset } from "expo-asset";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLenis } from "lenis/react";
+import { useCallback, useEffect, useState } from "react";
+import { AUDIO_DEMOS, CONTACT, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
+import "./editorial.css";
+import { LiveHost } from "./LiveHost";
+import { WaveDemo } from "./WaveDemo";
+
+const SERVICE_OPTIONS = SERVICES.map((service) => service.title);
+const MARQUEE = [...SERVICES, ...SERVICES];
+
+function ScrollSync() {
+  useLenis((lenis) => {
+    ScrollTrigger.update();
+    const bar = document.querySelector<HTMLElement>(".scroll-progress");
+    if (bar) bar.style.transform = `scaleX(${lenis.progress})`;
+  });
+  return null;
+}
+
+export function EditorialSite() {
+  const [logoUri, setLogoUri] = useState("");
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [business, setBusiness] = useState("");
+  const [selectedService, setSelectedService] = useState(SERVICE_OPTIONS[0]);
+  const [timeline, setTimeline] = useState("");
+  const [message, setMessage] = useState("");
+  const [formError, setFormError] = useState("");
+  const [whatsAppWebUrl, setWhatsAppWebUrl] = useState("");
+  const [activeVideo, setActiveVideo] = useState<VideoPromoItem | null>(null);
+  const featuredVideo = VIDEO_PROMOS.find((video) => video.featured) ?? VIDEO_PROMOS[0];
+
+  const activate = useCallback((id: string) => setPlayingId(id), []);
+  const deactivate = useCallback(() => setPlayingId(null), []);
+
+  useEffect(() => {
+    const asset = Asset.fromModule(require("../../assets/images/logo.png"));
+    asset.downloadAsync().then(() => setLogoUri(asset.uri));
+  }, []);
+
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,480&family=Outfit:wght@400;580;700&display=swap";
+    document.head.appendChild(link);
+    return () => {
+      link.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-line", {
+        y: 70,
+        opacity: 0,
+        duration: 1.05,
+        stagger: 0.12,
+        ease: "power3.out"
+      });
+      gsap.to(".marquee-track", {
+        xPercent: -50,
+        duration: 28,
+        ease: "none",
+        repeat: -1
+      });
+      gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
+        gsap.from(el, {
+          y: 36,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 88%" }
+        });
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const inquire = (service: string) => {
+    setSelectedService(service);
+    scrollTo("book");
+  };
+
+  const inquiryBody = () =>
+    [
+      `Name: ${name.trim() || "Not provided"}`,
+      `Business / Event: ${business.trim() || "Not provided"}`,
+      `Interested in: ${selectedService}`,
+      `Target timeline: ${timeline.trim() || "Flexible"}`,
+      "",
+      message.trim() || "I'd like to discuss an upcoming project."
+    ].join("\n");
+
+  const sendEmail = () => {
+    if (!name.trim() || !message.trim()) {
+      setFormError("Enter your name and a note about the project.");
+      return;
+    }
+    setFormError("");
+    const subject = `Project inquiry${business.trim() ? ` — ${business.trim()}` : ""}`;
+    window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(inquiryBody())}`;
+  };
+
+  const sendWhatsApp = () => {
+    if (!name.trim() || !message.trim()) {
+      setFormError("Enter your name and a note about the project.");
+      setWhatsAppWebUrl("");
+      return;
+    }
+    setFormError("");
+    const text = `Hi Kommercial Kings!\n\n${inquiryBody()}`;
+    const webUrl = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    const appUrl = `whatsapp://send?phone=${CONTACT.whatsappNumber}&text=${encodeURIComponent(text)}`;
+    const link = document.createElement("a");
+    link.href = appUrl;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setWhatsAppWebUrl(webUrl);
+  };
+
+  return (
+    <>
+      <ScrollSync />
+      <div className="scroll-progress" />
+      <header className="nav">
+        {logoUri ? <img className="logo" src={logoUri} alt="Kommercial Kings" /> : <strong>Kommercial Kings</strong>}
+        <nav className="nav-links">
+          <button type="button" onClick={() => scrollTo("services")}>Services</button>
+          <button type="button" onClick={() => scrollTo("demos")}>Demos</button>
+          <button type="button" onClick={() => scrollTo("promos")}>Promos</button>
+          <button type="button" onClick={() => scrollTo("host")}>Host</button>
+          <button className="keep" type="button" onClick={() => scrollTo("book")}>Book</button>
+          <a className="call-link" href={`tel:+1${CONTACT.phonePrimary.replace(/-/g, "")}`}>Call</a>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero" id="top">
+          <div>
+            <p className="kicker">Advertising and media since 1996</p>
+            <h1>
+              <span className="hero-line">Make a scene.</span>
+              <span className="hero-line hero-line-accent">Make it matter.</span>
+            </h1>
+            <p className="lede">
+              Commercials with main-character energy. From the voice to the visual, Kommercial Kings makes creative that gets heard, gets seen, and gets people talking.
+            </p>
+            <div className="hero-actions">
+              <button className="btn btn-solid" type="button" onClick={() => scrollTo("book")}>Start a project</button>
+              <button className="btn btn-ghost" type="button" onClick={() => scrollTo("demos")}>Hear demos</button>
+              <button className="btn btn-ghost" type="button" onClick={() => setActiveVideo(featuredVideo)}>Play featured promo</button>
+            </div>
+          </div>
+          <aside className="hero-aside">
+            {STATS.map((item) => (
+              <div className="stat" key={item.value}>
+                <strong>{item.value}</strong>
+                <span>{item.label}</span>
+              </div>
+            ))}
+          </aside>
+        </section>
+
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            {MARQUEE.map((service, index) => (
+              <span key={`${service.id}-${index}`}>{service.title} — {service.tag}</span>
+            ))}
+          </div>
+        </div>
+
+        <section className="section" id="services">
+          <div className="section-head reveal">
+            <p className="kicker">What we do</p>
+            <h2>Your story deserves <span className="accent">a bigger stage.</span></h2>
+          </div>
+          {SERVICES.map((service) => (
+            <article className="service reveal" key={service.id}>
+              <div className="service-num">{service.number}</div>
+              <div>
+                <h3>{service.title}</h3>
+                <div className="tag">{service.tag}</div>
+              </div>
+              <p>{service.description}</p>
+              <button className="text-link" type="button" onClick={() => inquire(service.title)}>Inquire</button>
+            </article>
+          ))}
+        </section>
+
+        <section className="section" id="demos">
+          <div className="section-head reveal">
+            <p className="kicker">Voiceover and radio</p>
+            <h2>Voices that command <span className="accent">the airwaves.</span></h2>
+          </div>
+          <div className="demos">
+            {AUDIO_DEMOS.map((demo) => (
+              <WaveDemo
+                key={demo.id}
+                demo={demo}
+                active={playingId === demo.id}
+                onActivate={() => activate(demo.id)}
+                onDeactivate={deactivate}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="section" id="promos">
+          <div className="section-head reveal">
+            <p className="kicker">Recent work</p>
+            <h2>Promos that bring <span className="accent">the energy.</span></h2>
+          </div>
+          <div className="promo-grid">
+            {VIDEO_PROMOS.map((video) => (
+              <button className="promo reveal" key={video.id} type="button" onClick={() => setActiveVideo(video)}>
+                <img src={video.thumbnail} alt="" />
+                <div>
+                  <div className="tag">{video.sourceLabel} · {video.duration}</div>
+                  <h3>{video.title}</h3>
+                </div>
+              </button>
+            ))}
+          </div>
+          <div className="hero-actions social-row">
+            {SOCIALS.map((social) => (
+              <a key={social.label} className="btn btn-ghost" href={social.url} target="_blank" rel="noreferrer">{social.label}</a>
+            ))}
+          </div>
+          <p className="help">Videos and thumbnails are from the public Kommercial Kings YouTube channel.</p>
+        </section>
+
+        <section className="section" id="host">
+          <div className="section-head reveal">
+            <p className="kicker">Studio host</p>
+            <h2>A face for <span className="accent">the pitch.</span></h2>
+          </div>
+          <LiveHost />
+        </section>
+
+        <section className="section" id="book">
+          <div className="section-head reveal">
+            <p className="kicker">Let’s talk</p>
+            <h2>Ready for your <span className="accent">close-up?</span></h2>
+          </div>
+          <div className="book-layout">
+            <form className="book-card" onSubmit={(event) => event.preventDefault()}>
+              <label>
+                Your name
+                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" />
+              </label>
+              <label>
+                Business or event
+                <input value={business} onChange={(event) => setBusiness(event.target.value)} placeholder="Company, brand, or event" />
+              </label>
+              <div className="pills">
+                {SERVICE_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    className={option === selectedService ? "pill on" : "pill"}
+                    type="button"
+                    onClick={() => setSelectedService(option)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+              <label>
+                Target timeline
+                <input value={timeline} onChange={(event) => setTimeline(event.target.value)} placeholder="Next month, ASAP" />
+              </label>
+              <label>
+                Project details
+                <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What are you looking to make happen?" />
+              </label>
+              {formError ? <p className="error">{formError}</p> : null}
+              {whatsAppWebUrl ? (
+                <p className="sent">
+                  WhatsApp is opening for {CONTACT.phonePrimary}. If the desktop app stays closed,{" "}
+                  <a href={whatsAppWebUrl} target="_blank" rel="noreferrer">send in WhatsApp Web</a>.
+                </p>
+              ) : null}
+              <div className="hero-actions">
+                <button className="btn btn-solid" type="button" onClick={sendEmail}>Send via email</button>
+                <button className="btn btn-ghost" type="button" onClick={sendWhatsApp}>WhatsApp</button>
+              </div>
+            </form>
+            <aside className="direct">
+              <p className="help">Or reach the desk directly. South Florida roots, nationwide work.</p>
+              <a href="tel:+19549313745">Call {CONTACT.phonePrimary}</a>
+              <a href="tel:+19549313923">Call {CONTACT.phoneSecondary}</a>
+              <a href={CONTACT.website} target="_blank" rel="noreferrer">Updated site</a>
+              {SOCIALS.map((social) => (
+                <a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>
+              ))}
+            </aside>
+          </div>
+        </section>
+
+        <section className="vice">
+          <div>
+            <p className="kicker">A Kommercial Kings project</p>
+            <h2>Meet Vice City Connect.</h2>
+            <p className="lede">A mobile-first community guide to Miami meetups, gaming culture, nightlife, and local experiences.</p>
+          </div>
+          <a className="btn btn-ghost" href={CONTACT.viceCityUrl} target="_blank" rel="noreferrer">Explore preview</a>
+        </section>
+      </main>
+
+      {activeVideo && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label={activeVideo.title}>
+          <div className="modal-card">
+            <div className="modal-bar">
+              <strong>{activeVideo.title}</strong>
+              <button className="text-link" type="button" onClick={() => setActiveVideo(null)}>Close</button>
+            </div>
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${activeVideo.id}?autoplay=1&rel=0`}
+              title={activeVideo.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+            <a className="text-link" href={activeVideo.url} target="_blank" rel="noreferrer">Watch on YouTube</a>
+          </div>
+        </div>
+      )}
+
+      <footer className="footer">
+        <span>Kommercial Kings Ad Agency, LLC</span>
+        <span>{CONTACT.email}</span>
+      </footer>
+    </>
+  );
+}

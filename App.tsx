@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -11,9 +11,9 @@ import {
   TextInput,
   View
 } from "react-native";
-import { Audio, AVPlaybackStatus } from "expo-av";
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { StatusBar } from "expo-status-bar";
-import { AUDIO_DEMOS, CONTACT, SERVICES, STATS, VIDEO_PROMOS } from "./src/data";
+import { AUDIO_DEMOS, CONTACT, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
 import { COLORS } from "./src/theme";
 
 type TabKey = "home" | "demos" | "promos" | "book";
@@ -28,22 +28,20 @@ const SERVICE_OPTIONS = [
   "Brand Development & AI Content"
 ];
 
-function formatMillis(ms: number): string {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
+function formatSeconds(sec: number): string {
+  const totalSec = Math.max(0, Math.floor(sec || 0));
   const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${mins}:${secs.toString().padStart(2, "0")}`;
+  const rem = totalSec % 60;
+  return `${mins}:${rem.toString().padStart(2, "0")}`;
 }
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>("home");
 
-  // Audio player state
-  const soundRef = useRef<Audio.Sound | null>(null);
+  // Audio player state (expo-audio)
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [positionMs, setPositionMs] = useState(0);
-  const [durationMs, setDurationMs] = useState(1);
+  const player = useAudioPlayer(AUDIO_DEMOS[0].source);
+  const playerStatus = useAudioPlayerStatus(player);
 
   // Contact form state
   const [name, setName] = useState("");
@@ -53,49 +51,29 @@ export default function App() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false
+    setAudioModeAsync({
+      playsInSilentMode: true
     }).catch(() => {});
-
-    return () => {
-      soundRef.current?.unloadAsync().catch(() => {});
-    };
   }, []);
 
   const handleToggleDemo = async (demoId: string, source: number) => {
     try {
-      if (playingId === demoId && soundRef.current) {
-        if (isPlaying) {
-          await soundRef.current.pauseAsync();
-          setIsPlaying(false);
+      if (playingId === demoId) {
+        if (playerStatus.playing) {
+          player.pause();
         } else {
-          await soundRef.current.playAsync();
-          setIsPlaying(true);
+          if (playerStatus.didJustFinish || (playerStatus.duration > 0 && playerStatus.currentTime >= playerStatus.duration)) {
+            await player.seekTo(0);
+          }
+          player.play();
         }
         return;
       }
 
-      if (soundRef.current) {
-        await soundRef.current.stopAsync().catch(() => {});
-        await soundRef.current.unloadAsync().catch(() => {});
-        soundRef.current = null;
-      }
-
-      const { sound } = await Audio.Sound.createAsync(source, { shouldPlay: true }, (status: AVPlaybackStatus) => {
-        if (!status.isLoaded) return;
-        setPositionMs(status.positionMillis);
-        setDurationMs(status.durationMillis || 1);
-        setIsPlaying(status.isPlaying);
-        if (status.didJustFinish) {
-          setIsPlaying(false);
-          setPositionMs(0);
-        }
-      });
-
-      soundRef.current = sound;
+      player.pause();
+      player.replace(source);
       setPlayingId(demoId);
-      setIsPlaying(true);
+      player.play();
     } catch {
       Alert.alert("Playback Error", "Unable to play this audio demo right now.");
     }
@@ -132,8 +110,11 @@ export default function App() {
       return;
     }
     const text = `Hi Kommercial Kings!\n\n${buildInquiryBody()}`;
-    const url = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(text)}`;
-    Linking.openURL(url).catch(() => Alert.alert("WhatsApp unavailable", `Message us at ${CONTACT.phonePrimary}`));
+    const appUrl = `whatsapp://send?phone=${CONTACT.whatsappNumber}&text=${encodeURIComponent(text)}`;
+    const webUrl = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    Linking.openURL(appUrl).catch(() =>
+      Linking.openURL(webUrl).catch(() => Alert.alert("WhatsApp unavailable", `Message us at ${CONTACT.phonePrimary}`))
+    );
   };
 
   return (
@@ -226,7 +207,9 @@ export default function App() {
 
             {AUDIO_DEMOS.map(demo => {
               const isCurrent = playingId === demo.id;
-              const progress = isCurrent ? Math.min(100, (positionMs / Math.max(durationMs, 1)) * 100) : 0;
+              const currentSec = isCurrent ? playerStatus.currentTime || 0 : 0;
+              const totalSec = isCurrent ? playerStatus.duration || 0 : 0;
+              const progress = isCurrent && totalSec > 0 ? Math.min(100, (currentSec / totalSec) * 100) : 0;
               return (
                 <View key={demo.id} style={[styles.card, isCurrent && styles.cardActive]}>
                   <View style={styles.cardHeader}>
@@ -240,14 +223,14 @@ export default function App() {
 
                   <View style={styles.playerRow}>
                     <Pressable style={styles.playBtn} onPress={() => handleToggleDemo(demo.id, demo.source)}>
-                      <Text style={styles.playBtnText}>{isCurrent && isPlaying ? "PAUSE" : "PLAY"}</Text>
+                      <Text style={styles.playBtnText}>{isCurrent && playerStatus.playing ? "PAUSE" : "PLAY"}</Text>
                     </Pressable>
                     <View style={styles.progressWrap}>
                       <View style={styles.progressTrack}>
                         <View style={[styles.progressFill, { width: `${progress}%` }]} />
                       </View>
                       <Text style={styles.timeText}>
-                        {isCurrent ? `${formatMillis(positionMs)} / ${formatMillis(durationMs)}` : `0:00 / ${demo.duration}`}
+                        {isCurrent && totalSec > 0 ? `${formatSeconds(currentSec)} / ${formatSeconds(totalSec)}` : `0:00 / ${demo.duration}`}
                       </Text>
                     </View>
                   </View>
@@ -275,19 +258,18 @@ export default function App() {
               <Pressable key={video.id} style={styles.videoCard} onPress={() => Linking.openURL(video.url)}>
                 <Image source={{ uri: video.thumbnail }} style={styles.videoThumb} resizeMode="cover" />
                 <View style={styles.videoBody}>
-                  <Text style={styles.badgeText}>YOUTUBE · {video.duration}</Text>
+                  <Text style={styles.badgeText}>{video.sourceLabel} · {video.duration}</Text>
                   <Text style={styles.videoTitle}>{video.title}</Text>
                 </View>
               </Pressable>
             ))}
 
-            <View style={styles.rowButtons}>
-              <Pressable style={styles.outlineBtn} onPress={() => Linking.openURL(CONTACT.instagram)}>
-                <Text style={styles.outlineBtnText}>INSTAGRAM ↗</Text>
-              </Pressable>
-              <Pressable style={styles.outlineBtn} onPress={() => Linking.openURL(CONTACT.youtube)}>
-                <Text style={styles.outlineBtnText}>YOUTUBE ↗</Text>
-              </Pressable>
+            <View style={styles.pillWrap}>
+              {SOCIALS.map(social => (
+                <Pressable key={social.label} style={styles.pill} onPress={() => Linking.openURL(social.url)}>
+                  <Text style={styles.pillText}>{social.label} ↗</Text>
+                </Pressable>
+              ))}
             </View>
           </>
         )}
@@ -373,7 +355,7 @@ export default function App() {
                 <Text style={styles.directText}>Call {CONTACT.phoneSecondary}</Text>
               </Pressable>
               <Pressable style={styles.directRow} onPress={() => Linking.openURL(CONTACT.website)}>
-                <Text style={styles.directText}>Visit kommercialkingsmedia.com ↗</Text>
+                <Text style={styles.directText}>Visit the updated site ↗</Text>
               </Pressable>
             </View>
           </>
