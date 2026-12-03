@@ -48,9 +48,9 @@ export function WaveDemo({
         barGap: 2,
         barRadius: 2,
         cursorWidth: 2,
-        waveColor: "rgba(181, 172, 199, 0.45)",
-        progressColor: "#ff6bd6",
-        cursorColor: "#74ffe2",
+        waveColor: "rgba(244, 244, 242, 0.35)",
+        progressColor: "#ffe14a",
+        cursorColor: "#ffe14a",
         normalize: true,
         dragToSeek: true
       });

@@ -44,7 +44,7 @@ export function EditorialSite() {
   useEffect(() => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,620;1,9..144,480&family=Outfit:wght@400;580;700&display=swap";
+    link.href = "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:ital,wght@0,400;0,600;1,400&family=Bebas+Neue&display=swap";
     document.head.appendChild(link);
     return () => {
       link.remove();
@@ -136,7 +136,11 @@ export function EditorialSite() {
       <ScrollSync />
       <div className="scroll-progress" />
       <header className="nav">
-        {logoUri ? <img className="logo" src={logoUri} alt="Kommercial Kings" /> : <strong>Kommercial Kings</strong>}
+        {logoUri ? (
+          <span className="logo-frame">
+            <img className="logo" src={logoUri} alt="Kommercial Kings" />
+          </span>
+        ) : <strong>Kommercial Kings</strong>}
         <nav className="nav-links">
           <button type="button" onClick={() => scrollTo("services")}>Services</button>
           <button type="button" onClick={() => scrollTo("demos")}>Demos</button>
@@ -150,13 +154,13 @@ export function EditorialSite() {
       <main>
         <section className="hero" id="top">
           <div>
-            <p className="kicker">Advertising and media since 1996</p>
+            <p className="kicker"><span>On air</span> Miami · New York · Worldwide</p>
             <h1>
               <span className="hero-line">Make a scene.</span>
               <span className="hero-line hero-line-accent">Make it matter.</span>
             </h1>
             <p className="lede">
-              Commercials with main-character energy. From the voice to the visual, Kommercial Kings makes creative that gets heard, gets seen, and gets people talking.
+              Radio and broadcast since 1996. Spots are written, voiced, and cut for air from a Miami booth, for New York rooms, and for clients worldwide — Juicy Patties, Mobil 1 Lube Express, the Barrett Group, Chronixx, Luciano, Beres Hammond.
             </p>
             <div className="hero-actions">
               <button className="btn btn-solid" type="button" onClick={() => scrollTo("book")}>Start a project</button>
@@ -185,7 +189,7 @@ export function EditorialSite() {
         <section className="section" id="services">
           <div className="section-head reveal">
             <p className="kicker">What we do</p>
-            <h2>Your story deserves <span className="accent">a bigger stage.</span></h2>
+            <h2>Six ways onto <span className="accent">the air.</span></h2>
           </div>
           {SERVICES.map((service) => (
             <article className="service reveal" key={service.id}>
@@ -203,7 +207,7 @@ export function EditorialSite() {
         <section className="section" id="demos">
           <div className="section-head reveal">
             <p className="kicker">Voiceover and radio</p>
-            <h2>Voices that command <span className="accent">the airwaves.</span></h2>
+            <h2>Press play. <span className="accent">Four spots.</span></h2>
           </div>
           <div className="demos">
             {AUDIO_DEMOS.map((demo) => (
@@ -221,11 +225,11 @@ export function EditorialSite() {
         <section className="section" id="promos">
           <div className="section-head reveal">
             <p className="kicker">Recent work</p>
-            <h2>Promos that bring <span className="accent">the energy.</span></h2>
+            <h2>The reel. <span className="accent">Hit play.</span></h2>
           </div>
           <div className="promo-grid">
             {VIDEO_PROMOS.map((video) => (
-              <button className="promo reveal" key={video.id} type="button" onClick={() => setActiveVideo(video)}>
+              <button className={video.featured ? "promo promo-lead reveal" : "promo reveal"} key={video.id} type="button" onClick={() => setActiveVideo(video)}>
                 <img src={video.thumbnail} alt="" />
                 <div>
                   <div className="tag">{video.sourceLabel} · {video.duration}</div>
@@ -245,7 +249,7 @@ export function EditorialSite() {
         <section className="section" id="host">
           <div className="section-head reveal">
             <p className="kicker">Studio host</p>
-            <h2>A face for <span className="accent">the pitch.</span></h2>
+            <h2>Someone in <span className="accent">the booth.</span></h2>
           </div>
           <LiveHost />
         </section>
@@ -253,7 +257,7 @@ export function EditorialSite() {
         <section className="section" id="book">
           <div className="section-head reveal">
             <p className="kicker">Let’s talk</p>
-            <h2>Ready for your <span className="accent">close-up?</span></h2>
+            <h2>Book the <span className="accent">session.</span></h2>
           </div>
           <div className="book-layout">
             <form className="book-card" onSubmit={(event) => event.preventDefault()}>
@@ -298,7 +302,7 @@ export function EditorialSite() {
               </div>
             </form>
             <aside className="direct">
-              <p className="help">Or reach the desk directly. South Florida roots, nationwide work.</p>
+              <p className="help">Call the booth. Miami, New York, and worldwide. The same desk that cut the radio spots and the live promos.</p>
               <a href="tel:+19549313745">Call {CONTACT.phonePrimary}</a>
               <a href="tel:+19549313923">Call {CONTACT.phoneSecondary}</a>
               <a href={CONTACT.website} target="_blank" rel="noreferrer">Updated site</a>

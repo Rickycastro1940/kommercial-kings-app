@@ -140,7 +140,7 @@ export default function App() {
                 <Text style={styles.pinkText}>MAKE IT MATTER.</Text>
               </Text>
               <Text style={styles.bodyText}>
-                Commercials with main-character energy. From the voice to the visual, Kommercial Kings makes creative that gets heard, gets seen, and gets people talking.
+                Radio and broadcast since 1996. Spots written, voiced, and cut for air from Miami, for New York, and for clients worldwide.
               </Text>
               <View style={styles.rowButtons}>
                 <Pressable style={styles.primaryBtn} onPress={() => jumpToBook()}>

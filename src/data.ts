@@ -48,10 +48,10 @@ export const SOCIALS = [
 ] as const;
 
 export const STATS = [
-  { value: "Since 1996", label: "30 years of voice & media craft" },
-  { value: "Multi-Channel", label: "Radio, TV, social & billboards" },
-  { value: "Nationwide", label: "South Florida roots, US reach" },
-  { value: "AI-Forward", label: "Modern visual production" }
+  { value: "Since 1996", label: "Radio reads, jingles, and broadcast spots" },
+  { value: "Miami", label: "The booth. South Florida air and the street." },
+  { value: "New York", label: "Live promos and retail radio, NY to Philly" },
+  { value: "Worldwide", label: "Concerts, clubs, and boards past one city" }
 ] as const;
 
 export const SERVICES: ServiceItem[] = [
@@ -60,42 +60,42 @@ export const SERVICES: ServiceItem[] = [
     number: "01",
     title: "Voiceover Production",
     tag: "Radio · Event Hype · Spots",
-    description: "Give your message a voice that sounds as memorable as your brand—built for radio spots, concert hype, and commercials."
+    description: "Announcer reads, custom jingles, and 30- and 60-second radio spots. The reel includes Juicy Patties, the Barrett Group, and Mobil 1 Lube Express."
   },
   {
     id: "video",
     number: "02",
     title: "Video Production",
     tag: "Promos · Reels · Broadcast",
-    description: "Bring your brand, product, or event to life with compelling video cut for broadcast, YouTube, and vertical feeds."
+    description: "Broadcast and phone cuts of the same shows: Chronixx live in New York, Luciano, Beres Hammond and Kes, Mobil 1 on camera."
   },
   {
     id: "social",
     number: "03",
     title: "Social Media Advertising",
     tag: "IG · TikTok · Meta · YouTube",
-    description: "Turn the scroll into a moment of discovery with thumb-stopping, social-first ad campaigns that drive ticket sales and leads."
+    description: "Short cuts of the radio spot and the live promo, posted where the ticket buyers already are: Instagram, TikTok, YouTube, Facebook."
   },
   {
     id: "billboard",
     number: "04",
     title: "Billboard Advertising",
     tag: "OOH · Digital Boards",
-    description: "Take your message out into the world with bold outdoor creative designed to read at highway speed."
+    description: "Outdoor boards built like a radio hook: one line, one picture, readable at highway speed in Miami, New York, and on the road between them."
   },
   {
     id: "digital",
     number: "05",
     title: "Digital Marketing",
     tag: "Targeted Reach · Growth",
-    description: "Connect your creative to targeted digital campaigns that reach the right audience and keep your brand top of mind."
+    description: "The spot does not stop at the station. The same commercial is aimed at the people who buy the ticket, book the tour, or pull into the bay."
   },
   {
     id: "brand-ai",
     number: "06",
     title: "Brand Development & AI Content",
     tag: "Identity · AI Creative",
-    description: "Build a sharper identity and unlock AI-forward visuals, concept art, and next-gen commercial content for your brand."
+    description: "The name, the jingle, and the picture that has to land in three seconds — then a host who can say the line on camera."
   }
 ];
 
