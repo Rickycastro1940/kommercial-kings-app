@@ -30,7 +30,7 @@ export const CONTACT = {
   whatsappNumber: "19549313745",
   phonePrimary: "954-931-3745",
   phoneSecondary: "954-931-3923",
-  website: "https://kommercial-kings-site.vercel.app/",
+  website: "https://kommercialkingsmedia.com",
   viceCityUrl: "https://vicecityconnect.floot.app",
   instagram: "https://www.instagram.com/kommercialkings/",
   youtube: "https://www.youtube.com/@kommercialkings",

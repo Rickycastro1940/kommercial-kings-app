@@ -355,7 +355,7 @@ export default function App() {
                 <Text style={styles.directText}>Call {CONTACT.phoneSecondary}</Text>
               </Pressable>
               <Pressable style={styles.directRow} onPress={() => Linking.openURL(CONTACT.website)}>
-                <Text style={styles.directText}>Visit the updated site ↗</Text>
+                <Text style={styles.directText}>kommercialkingsmedia.com</Text>
               </Pressable>
             </View>
           </>

@@ -305,7 +305,7 @@ export function EditorialSite() {
               <p className="help">Call the booth. Miami, New York, and worldwide. The same desk that cut the radio spots and the live promos.</p>
               <a href="tel:+19549313745">Call {CONTACT.phonePrimary}</a>
               <a href="tel:+19549313923">Call {CONTACT.phoneSecondary}</a>
-              <a href={CONTACT.website} target="_blank" rel="noreferrer">Updated site</a>
+              <a href={CONTACT.website}>kommercialkingsmedia.com</a>
               {SOCIALS.map((social) => (
                 <a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>
               ))}
