@@ -1,11 +1,32 @@
 import { ReactLenis } from "lenis/react";
 import { EditorialSite } from "./src/web/EditorialSite";
 
-const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const coarsePointer = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+const hasWindow = typeof window !== "undefined";
+
+if (hasWindow && !document.getElementById("document-scroll")) {
+  const style = document.createElement("style");
+  style.id = "document-scroll";
+  style.textContent = `
+    html, body, #root {
+      height: auto !important;
+      min-height: 100% !important;
+      max-height: none !important;
+      overflow: visible !important;
+      position: static !important;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+const reduceMotion = hasWindow && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const touchScroll =
+  hasWindow &&
+  (navigator.maxTouchPoints > 0 ||
+    window.matchMedia("(pointer: coarse)").matches ||
+    window.matchMedia("(hover: none)").matches);
 
 export default function App() {
-  if (reduceMotion || coarsePointer) {
+  if (reduceMotion || touchScroll) {
     return <EditorialSite />;
   }
 
