@@ -2,14 +2,15 @@ import { LiveAvatarSession, SessionEvent } from "@heygen/liveavatar-web-sdk";
 import { useEffect, useRef, useState } from "react";
 
 const DEFAULT_LINE = "Kommercial Kings has been making commercials people remember since 1996. From the voice to the visual, we make a scene — and we make it matter.";
+const SESSION_TOKEN = process.env.EXPO_PUBLIC_HEYGEN_TOKEN ?? "";
 
 export function LiveHost() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const sessionRef = useRef<LiveAvatarSession | null>(null);
-  const [token, setToken] = useState(process.env.EXPO_PUBLIC_HEYGEN_TOKEN ?? "");
   const [line, setLine] = useState(DEFAULT_LINE);
   const [status, setStatus] = useState<"idle" | "connecting" | "live" | "error">("idle");
   const [error, setError] = useState("");
+  const canGoLive = SESSION_TOKEN.trim().length > 0;
 
   useEffect(() => {
     return () => {
@@ -18,17 +19,13 @@ export function LiveHost() {
   }, []);
 
   const start = async () => {
-    if (!token.trim()) {
-      setStatus("error");
-      setError("Paste a LiveAvatar session token. Create one on your server, then set EXPO_PUBLIC_HEYGEN_TOKEN or paste it here.");
-      return;
-    }
+    if (!canGoLive) return;
 
     setStatus("connecting");
     setError("");
     await sessionRef.current?.stop().catch(() => undefined);
 
-    const session = new LiveAvatarSession(token.trim(), {
+    const session = new LiveAvatarSession(SESSION_TOKEN.trim(), {
       voiceChat: { defaultMuted: true }
     });
     sessionRef.current = session;
@@ -44,7 +41,7 @@ export function LiveHost() {
       await session.start();
     } catch (err) {
       setStatus("error");
-      setError(err instanceof Error ? err.message : "The avatar session could not start.");
+      setError(err instanceof Error ? err.message : "The host could not come on air.");
     }
   };
 
@@ -59,46 +56,50 @@ export function LiveHost() {
     sessionRef.current?.repeat(line.trim());
   };
 
+  const book = () => {
+    document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="avatar-layout">
-      <div className="stage">
-        <video ref={videoRef} autoPlay playsInline />
+      <div className={status === "live" ? "stage is-live" : "stage"}>
+        <video ref={videoRef} autoPlay playsInline muted />
         {status !== "live" && (
-          <p className="stage-note">
-            {status === "connecting" ? "Connecting to the studio host…" : "The host appears here once a session token is live."}
-          </p>
+          <div className="stage-idle">
+            <p className="kicker"><span>{status === "connecting" ? "Stand by" : "On air"}</span> Miami booth</p>
+            <p className="stage-line">Make a scene.</p>
+            <p className="stage-note">
+              {status === "connecting" ? "The host is coming up." : line}
+            </p>
+          </div>
         )}
       </div>
       <div className="panel">
         <p className="help">
-          This uses HeyGen LiveAvatar. Session tokens are short-lived and must be created on a server. The installed <code>@heygen/streaming-avatar</code> package publishes no runtime code, so this screen talks to <code>@heygen/liveavatar-web-sdk</code>.
+          The radio read already has a voice. This is the host who can say that same line to camera — for the promo, the board, and the post.
         </p>
-        <label>
-          Session token
-          <input
-            type="password"
-            value={token}
-            autoComplete="off"
-            placeholder="LiveAvatar session token"
-            onChange={(event) => setToken(event.target.value)}
-          />
-        </label>
-        <label>
-          Line to speak
-          <textarea value={line} onChange={(event) => setLine(event.target.value)} />
-        </label>
+        {canGoLive && (
+          <label>
+            Line to speak
+            <textarea value={line} onChange={(event) => setLine(event.target.value)} />
+          </label>
+        )}
         {error ? <p className="error">{error}</p> : null}
         <div className="hero-actions">
-          {status === "live" ? (
-            <button className="btn btn-ghost" type="button" onClick={stop}>End session</button>
+          {canGoLive ? (
+            status === "live" ? (
+              <button className="btn btn-ghost" type="button" onClick={stop}>End session</button>
+            ) : (
+              <button className="btn btn-solid" type="button" onClick={start} disabled={status === "connecting"}>
+                {status === "connecting" ? "Starting…" : "Start host"}
+              </button>
+            )
           ) : (
-            <button className="btn btn-solid" type="button" onClick={start} disabled={status === "connecting"}>
-              {status === "connecting" ? "Starting…" : "Start host"}
-            </button>
+            <button className="btn btn-solid" type="button" onClick={book}>Book the booth</button>
           )}
-          <button className="btn btn-ghost" type="button" onClick={speak} disabled={status !== "live"}>
-            Speak line
-          </button>
+          {status === "live" && (
+            <button className="btn btn-ghost" type="button" onClick={speak}>Speak line</button>
+          )}
         </div>
       </div>
     </div>

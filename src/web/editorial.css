@@ -251,6 +251,7 @@ a { color: inherit; }
   max-width: 1280px;
   margin: 0 auto;
   padding: 72px 28px;
+  scroll-margin-top: 132px;
 }
 
 .section-head {
@@ -462,22 +463,54 @@ a { color: inherit; }
   border-left: 6px solid var(--yellow);
   min-height: 420px;
   position: relative;
+  display: flex;
 }
 
 .stage video {
+  display: none;
   width: 100%;
   height: 100%;
   min-height: 420px;
   object-fit: cover;
   background: #000;
+}
+
+.stage.is-live video {
   display: block;
 }
 
+.avatar-layout .panel .hero-actions { margin-top: auto; }
+
+.stage-idle {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 18px;
+  width: 100%;
+  min-height: 420px;
+  padding: 28px 24px 24px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, #000 70%),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(255, 225, 74, 0.16) 22px 23px);
+}
+
+.stage-line {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: clamp(64px, 7vw, 108px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: 0.01em;
+}
+
 .stage-note {
-  position: absolute;
-  inset: auto 16px 16px 16px;
+  margin: 0;
+  max-width: 36ch;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 1.45;
 }
 
 .panel, .book-card {
@@ -606,6 +639,7 @@ textarea { min-height: 110px; resize: vertical; }
   .logo { width: 290px; margin: -54px 0 0 -62px; }
   .hero h1 { font-size: 78px; }
   .service { gap: 8px; }
-  .promo img, .promo-lead img, .stage, .stage video { height: auto; min-height: 180px; }
+  .promo img, .promo-lead img, .stage.is-live, .stage.is-live video { height: auto; min-height: 180px; }
+  .stage-idle { min-height: 320px; }
   .hero-aside { border-left: 0; border-top: 6px solid var(--yellow); padding-left: 0; padding-top: 12px; }
 }
