@@ -3,12 +3,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useState } from "react";
-import { AUDIO_DEMOS, CONTACT, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
+import { AFFILIATES, AUDIO_DEMOS, CONTACT, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
 import "./editorial.css";
 import { LiveHost } from "./LiveHost";
 import { WaveDemo } from "./WaveDemo";
 
-const SERVICE_OPTIONS = SERVICES.map((service) => service.title);
+const SERVICE_OPTIONS = [PACKAGE.title, ...SERVICES.map((service) => service.title)];
 const MARQUEE = [...SERVICES, ...SERVICES];
 
 function ScrollSync() {
@@ -22,6 +22,8 @@ function ScrollSync() {
 
 export function EditorialSite() {
   const [logoUri, setLogoUri] = useState("");
+  const [flyerUri, setFlyerUri] = useState("");
+  const [affiliateUris, setAffiliateUris] = useState<Record<string, string>>({});
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
@@ -37,8 +39,16 @@ export function EditorialSite() {
   const deactivate = useCallback(() => setPlayingId(null), []);
 
   useEffect(() => {
-    const asset = Asset.fromModule(require("../../assets/images/logo.png"));
-    asset.downloadAsync().then(() => setLogoUri(asset.uri));
+    const logo = Asset.fromModule(require("../../assets/images/logo.png"));
+    const flyer = Asset.fromModule(require("../../assets/images/package-flyer.jpg"));
+    logo.downloadAsync().then(() => setLogoUri(logo.uri));
+    flyer.downloadAsync().then(() => setFlyerUri(flyer.uri));
+    AFFILIATES.forEach((affiliate) => {
+      const mark = Asset.fromModule(affiliate.image);
+      mark.downloadAsync().then(() => {
+        setAffiliateUris((current) => ({ ...current, [affiliate.id]: mark.uri }));
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -142,6 +152,8 @@ export function EditorialSite() {
           </span>
         ) : <strong>Kommercial Kings</strong>}
         <nav className="nav-links">
+          <button type="button" onClick={() => scrollTo("package")}>Package</button>
+          <button type="button" onClick={() => scrollTo("affiliates")}>Affiliates</button>
           <button type="button" onClick={() => scrollTo("services")}>Services</button>
           <button type="button" onClick={() => scrollTo("demos")}>Demos</button>
           <button type="button" onClick={() => scrollTo("promos")}>Promos</button>
@@ -185,6 +197,44 @@ export function EditorialSite() {
             ))}
           </div>
         </div>
+
+        <section className="package" id="package">
+          {flyerUri ? (
+            <img className="package-flyer" src={flyerUri} alt="Kommercial Kings audio and video advertising package, starting at $250" />
+          ) : null}
+          <div>
+            <p className="kicker"><span>{PACKAGE.kicker}</span> TV · Radio · Social</p>
+            <h2>Audio and video. <span className="accent">Starting at {PACKAGE.price}.</span></h2>
+            <p className="lede">{PACKAGE.audience} The same booth that cuts the radio spot also cuts the picture.</p>
+            <div className="package-tiers">
+              {PACKAGE.tiers.map((tier) => (
+                <div className="package-tier" key={tier.length}>
+                  <strong>{tier.length}</strong>
+                  <span>{tier.detail}</span>
+                </div>
+              ))}
+            </div>
+            <div className="hero-actions">
+              <button className="btn btn-solid" type="button" onClick={() => inquire(PACKAGE.title)}>Book this package</button>
+              <a className="btn btn-ghost" href={`tel:+1${CONTACT.phonePrimary.replace(/-/g, "")}`}>Call {CONTACT.phonePrimary}</a>
+            </div>
+          </div>
+        </section>
+
+        <section className="affiliates" id="affiliates">
+          <p className="kicker"><span>Affiliates</span> Media partners</p>
+          <div className="affiliate-row">
+            {AFFILIATES.map((affiliate) => (
+              <a key={affiliate.id} href={affiliate.url} target="_blank" rel="noreferrer">
+                {affiliateUris[affiliate.id] ? (
+                  <img src={affiliateUris[affiliate.id]} alt={affiliate.name} />
+                ) : (
+                  <span>{affiliate.name}</span>
+                )}
+              </a>
+            ))}
+          </div>
+        </section>
 
         <section className="section" id="services">
           <div className="section-head reveal">

@@ -54,6 +54,44 @@ export const STATS = [
   { value: "Worldwide", label: "Concerts, clubs, and boards past one city" }
 ] as const;
 
+export const AFFILIATES = [
+  {
+    id: "roadblock",
+    name: "Roadblock Radio",
+    url: "https://roadblockradio.com",
+    image: require("../assets/images/affiliates/roadblock.png")
+  },
+  {
+    id: "iheart",
+    name: "iHeartMedia",
+    url: "https://www.iheartmedia.com",
+    image: require("../assets/images/affiliates/iheart.png")
+  },
+  {
+    id: "cmg",
+    name: "CMG",
+    url: "https://www.cmg.com",
+    image: require("../assets/images/affiliates/cmg.png")
+  },
+  {
+    id: "irie",
+    name: "Irie Jam Radio",
+    url: "https://www.iriejamradio.com",
+    image: require("../assets/images/affiliates/irie.png")
+  }
+] as const;
+
+export const PACKAGE = {
+  title: "Audio/Video Advertising Package",
+  price: "$250",
+  kicker: "Available now",
+  audience: "For TV, radio, and social media advertising.",
+  tiers: [
+    { length: "30 sec", detail: "Audio and video" },
+    { length: "60 sec", detail: "Audio and video" }
+  ]
+} as const;
+
 export const SERVICES: ServiceItem[] = [
   {
     id: "voiceover",

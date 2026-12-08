@@ -264,6 +264,104 @@ a { color: inherit; }
   padding-bottom: 12px;
 }
 
+.package {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.86fr) 1.14fr;
+  gap: 36px;
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 28px 8px;
+  scroll-margin-top: 132px;
+}
+
+.package-flyer {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+  border: 3px solid var(--yellow);
+  box-shadow: 10px 10px 0 var(--yellow);
+}
+
+.package h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(52px, 6vw, 88px);
+  line-height: 0.86;
+}
+
+.package-tiers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.package-tier {
+  border: 2px solid var(--yellow);
+  padding: 12px 14px 10px;
+}
+
+.package-tier strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 42px;
+  letter-spacing: 0.03em;
+  line-height: 0.9;
+}
+
+.package-tier span {
+  color: var(--muted);
+  font-family: var(--cond);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.affiliates {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 36px 28px 8px;
+  scroll-margin-top: 132px;
+}
+
+.affiliate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.affiliate-row a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 3px solid var(--yellow);
+  box-shadow: 6px 6px 0 var(--yellow);
+  text-decoration: none;
+}
+
+.affiliate-row img {
+  display: block;
+  height: 58px;
+  width: auto;
+  object-fit: contain;
+}
+
+.affiliate-row span {
+  color: #111;
+  font-family: var(--cond);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .section h2 {
   margin: 0;
   font-family: var(--display);
@@ -652,7 +750,7 @@ textarea { min-height: 110px; resize: vertical; }
 
 @media (max-width: 900px) {
   .nav-links button:not(.keep) { display: none; }
-  .hero, .section-head, .service, .demo, .promo, .promo-lead, .avatar-layout, .book-layout, .vice, .footer {
+  .package, .hero, .section-head, .service, .demo, .promo, .promo-lead, .avatar-layout, .book-layout, .vice, .footer {
     grid-template-columns: 1fr;
   }
   .promo-lead { grid-column: auto; }

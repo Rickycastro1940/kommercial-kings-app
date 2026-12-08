@@ -13,12 +13,13 @@ import {
 } from "react-native";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { StatusBar } from "expo-status-bar";
-import { AUDIO_DEMOS, CONTACT, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
+import { AFFILIATES, AUDIO_DEMOS, CONTACT, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
 import { COLORS } from "./src/theme";
 
 type TabKey = "home" | "demos" | "promos" | "book";
 
 const SERVICE_OPTIONS = [
+  PACKAGE.title,
   "Voiceover Production",
   "Video Production",
   "Event Promo Package",
@@ -158,6 +159,27 @@ export default function App() {
                   <Text style={styles.statValue}>{item.value}</Text>
                   <Text style={styles.statLabel}>{item.label}</Text>
                 </View>
+              ))}
+            </View>
+
+            <Image source={require("./assets/images/package-flyer.jpg")} style={styles.flyer} resizeMode="contain" accessibilityLabel="Audio and video advertising package starting at $250" />
+            <View style={styles.card}>
+              <Text style={styles.cardTag}>{PACKAGE.kicker}</Text>
+              <Text style={styles.cardTitle}>{PACKAGE.title}</Text>
+              <Text style={styles.cardDesc}>
+                {PACKAGE.tiers.map(tier => `${tier.length} ${tier.detail.toLowerCase()}`).join(". ")}. {PACKAGE.audience} Starting at {PACKAGE.price}.
+              </Text>
+              <Pressable style={styles.inlineLink} onPress={() => jumpToBook(PACKAGE.title)}>
+                <Text style={styles.inlineLinkText}>BOOK THIS PACKAGE →</Text>
+              </Pressable>
+            </View>
+
+            <Text style={styles.sectionEyebrow}>MEDIA AFFILIATES</Text>
+            <View style={styles.affiliateRow}>
+              {AFFILIATES.map(affiliate => (
+                <Pressable key={affiliate.id} style={styles.affiliatePlate} onPress={() => Linking.openURL(affiliate.url)}>
+                  <Image source={affiliate.image} style={styles.affiliateLogo} resizeMode="contain" accessibilityLabel={affiliate.name} />
+                </Pressable>
               ))}
             </View>
 
@@ -398,6 +420,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.inkDeep
   },
   logo: { width: 155, height: 42 },
+  flyer: { width: "100%", height: 360, marginBottom: 12, backgroundColor: "#000" },
+  affiliateRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 18 },
+  affiliatePlate: { backgroundColor: "#fff", borderWidth: 2, borderColor: "#ffe14a", padding: 8, minWidth: 140, height: 72, alignItems: "center", justifyContent: "center" },
+  affiliateLogo: { width: 140, height: 52 },
   headerCta: {
     paddingHorizontal: 14,
     paddingVertical: 8,
