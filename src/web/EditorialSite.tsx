@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useState } from "react";
-import { AFFILIATES, AUDIO_DEMOS, CONTACT, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
+import { AFFILIATES, AUDIO_DEMOS, CONTACT, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
 import "./editorial.css";
 import { LiveHost } from "./LiveHost";
 import { WaveDemo } from "./WaveDemo";
@@ -30,6 +30,8 @@ export function EditorialSite() {
   const [selectedService, setSelectedService] = useState(SERVICE_OPTIONS[0]);
   const [timeline, setTimeline] = useState("");
   const [message, setMessage] = useState("");
+  const [outdoorCity, setOutdoorCity] = useState("");
+  const [cityDraft, setCityDraft] = useState("");
   const [formError, setFormError] = useState("");
   const [whatsAppWebUrl, setWhatsAppWebUrl] = useState("");
   const [activeVideo, setActiveVideo] = useState<VideoPromoItem | null>(null);
@@ -103,11 +105,21 @@ export function EditorialSite() {
     scrollTo("book");
   };
 
+  const bookOutdoor = (place: string) => {
+    const city = place.trim();
+    if (!city) return;
+    setOutdoorCity(city);
+    setCityDraft(city);
+    setSelectedService("Billboard Advertising");
+    scrollTo("book");
+  };
+
   const inquiryBody = () =>
     [
       `Name: ${name.trim() || "Not provided"}`,
       `Business / Event: ${business.trim() || "Not provided"}`,
       `Interested in: ${selectedService}`,
+      ...(outdoorCity ? [`City: ${outdoorCity}`] : []),
       `Target timeline: ${timeline.trim() || "Flexible"}`,
       "",
       message.trim() || "I'd like to discuss an upcoming project."
@@ -154,6 +166,7 @@ export function EditorialSite() {
         <nav className="nav-links">
           <button type="button" onClick={() => scrollTo("package")}>Package</button>
           <button type="button" onClick={() => scrollTo("affiliates")}>Affiliates</button>
+          <button type="button" onClick={() => scrollTo("outdoor")}>Outdoor</button>
           <button type="button" onClick={() => scrollTo("services")}>Services</button>
           <button type="button" onClick={() => scrollTo("demos")}>Demos</button>
           <button type="button" onClick={() => scrollTo("promos")}>Promos</button>
@@ -233,6 +246,56 @@ export function EditorialSite() {
                 )}
               </a>
             ))}
+          </div>
+        </section>
+
+        <section className="outdoor" id="outdoor">
+          <div>
+            <p className="kicker"><span>{OUTDOOR.kicker}</span> OUTFRONT</p>
+            <h2>A board in <span className="accent">any city.</span></h2>
+            <p className="lede">{OUTDOOR.lede}</p>
+            <div className="outdoor-formats">
+              {OUTDOOR.formats.map((format) => (
+                <div className="outdoor-format" key={format.name}>
+                  <strong>{format.name}</strong>
+                  <span>{format.detail}</span>
+                </div>
+              ))}
+            </div>
+            <p className="outdoor-note">{OUTDOOR.note}</p>
+          </div>
+          <div className="outdoor-book">
+            <p className="kicker"><span>Name the city</span></p>
+            <div className="pills">
+              {OUTDOOR.cities.map((city) => (
+                <button
+                  key={city}
+                  className={outdoorCity === city ? "pill on" : "pill"}
+                  type="button"
+                  onClick={() => {
+                    setOutdoorCity(city);
+                    setCityDraft(city);
+                  }}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
+            <form
+              className="outdoor-city"
+              onSubmit={(event) => {
+                event.preventDefault();
+                bookOutdoor(cityDraft);
+              }}
+            >
+              <input
+                value={cityDraft}
+                onChange={(event) => setCityDraft(event.target.value)}
+                placeholder="Or type any city"
+                aria-label="City for the outdoor board"
+              />
+              <button className="btn btn-solid" type="submit">Book this city</button>
+            </form>
           </div>
         </section>
 
@@ -339,6 +402,7 @@ export function EditorialSite() {
                 Project details
                 <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What are you looking to make happen?" />
               </label>
+              {outdoorCity ? <p className="sent">Outdoor board in {outdoorCity}.</p> : null}
               {formError ? <p className="error">{formError}</p> : null}
               {whatsAppWebUrl ? (
                 <p className="sent">

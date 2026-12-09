@@ -78,8 +78,30 @@ export const AFFILIATES = [
     name: "Irie Jam Radio",
     url: "https://www.iriejamradio.com",
     image: require("../assets/images/affiliates/irie.png")
+  },
+  {
+    id: "outfront",
+    name: "OUTFRONT",
+    url: "https://www.outfront.com",
+    image: require("../assets/images/affiliates/outfront.png")
   }
 ] as const;
+
+export const OUTDOOR = {
+  title: "Outdoor Advertising",
+  kicker: "Any city",
+  lede: "A board has to land like a radio hook: seven words or less, one picture, one call. Through OUTFRONT, that board can go up in Miami, New York, or whatever city you name.",
+  note: "A usual run is four weeks. A digital board can be shorter, and the line can change without a new print.",
+  formats: [
+    { name: "Highway bulletin", detail: "The big board at road speed" },
+    { name: "Digital board", detail: "LED, day or night. Swap the line." },
+    { name: "Poster", detail: "Closer to the street and the commute" },
+    { name: "Wallscape", detail: "A wall the city already looks at" },
+    { name: "Transit", detail: "Bus, rail, and the station" },
+    { name: "Street level", detail: "Shelters, panels, and kiosks" }
+  ],
+  cities: ["Miami", "New York", "Los Angeles", "Chicago", "Atlanta", "Dallas", "Houston", "Philadelphia"]
+} as const;
 
 export const PACKAGE = {
   title: "Audio/Video Advertising Package",

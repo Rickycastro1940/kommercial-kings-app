@@ -339,8 +339,11 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
+  min-width: 0;
   height: 92px;
   padding: 10px 16px;
+  box-sizing: border-box;
   background: #fff;
   border: 3px solid var(--yellow);
   box-shadow: 6px 6px 0 var(--yellow);
@@ -349,8 +352,10 @@ a { color: inherit; }
 
 .affiliate-row img {
   display: block;
-  height: 58px;
+  height: auto;
   width: auto;
+  max-height: 58px;
+  max-width: 100%;
   object-fit: contain;
 }
 
@@ -361,6 +366,83 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+.outdoor {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 36px;
+  align-items: start;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 56px 28px 12px;
+  scroll-margin-top: 132px;
+}
+
+.outdoor h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(52px, 6vw, 88px);
+  line-height: 0.86;
+}
+
+.outdoor-formats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.outdoor-format {
+  border: 2px solid var(--yellow);
+  padding: 12px 14px 10px;
+}
+
+.outdoor-format strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 32px;
+  letter-spacing: 0.03em;
+  line-height: 0.9;
+}
+
+.outdoor-format span,
+.outdoor-note {
+  color: var(--muted);
+  font-family: var(--cond);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.outdoor-note { margin: 14px 0 0; }
+
+.outdoor-book {
+  border: 3px solid var(--yellow);
+  box-shadow: 8px 8px 0 var(--yellow);
+  padding: 18px 18px 20px;
+}
+
+.outdoor-city {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.outdoor-city input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  padding: 12px 12px;
+  font: 700 16px/1 var(--cond);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.outdoor-city input::placeholder { color: var(--muted); }
 
 .section h2 {
   margin: 0;
@@ -750,7 +832,7 @@ textarea { min-height: 110px; resize: vertical; }
 
 @media (max-width: 900px) {
   .nav-links button:not(.keep) { display: none; }
-  .package, .hero, .section-head, .service, .demo, .promo, .promo-lead, .avatar-layout, .book-layout, .vice, .footer {
+  .package, .outdoor, .hero, .section-head, .service, .demo, .promo, .promo-lead, .avatar-layout, .book-layout, .vice, .footer {
     grid-template-columns: 1fr;
   }
   .promo-lead { grid-column: auto; }
@@ -766,4 +848,5 @@ textarea { min-height: 110px; resize: vertical; }
   .stage-idle { min-height: 320px; }
   .stage-line { font-size: 72px; }
   .hero-aside { border-left: 0; border-top: 6px solid var(--yellow); padding-left: 0; padding-top: 12px; }
+  .outdoor-city { flex-direction: column; }
 }

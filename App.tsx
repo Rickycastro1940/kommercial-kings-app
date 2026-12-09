@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { StatusBar } from "expo-status-bar";
-import { AFFILIATES, AUDIO_DEMOS, CONTACT, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
+import { AFFILIATES, AUDIO_DEMOS, CONTACT, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
 import { COLORS } from "./src/theme";
 
 type TabKey = "home" | "demos" | "promos" | "book";
@@ -50,6 +50,7 @@ export default function App() {
   const [selectedService, setSelectedService] = useState(SERVICE_OPTIONS[0]);
   const [timeline, setTimeline] = useState("");
   const [message, setMessage] = useState("");
+  const [outdoorCity, setOutdoorCity] = useState("");
 
   useEffect(() => {
     setAudioModeAsync({
@@ -85,11 +86,17 @@ export default function App() {
     setActiveTab("book");
   };
 
+  const bookOutdoor = (city: string) => {
+    setOutdoorCity(city);
+    jumpToBook("Billboard Advertising");
+  };
+
   const buildInquiryBody = () =>
     [
       `Name: ${name.trim() || "Not provided"}`,
       `Business / Event: ${business.trim() || "Not provided"}`,
       `Interested in: ${selectedService}`,
+      ...(outdoorCity ? [`City: ${outdoorCity}`] : []),
       `Target timeline: ${timeline.trim() || "Flexible"}`,
       "",
       message.trim() || "I'd like to discuss an upcoming project."
@@ -181,6 +188,24 @@ export default function App() {
                   <Image source={affiliate.image} style={styles.affiliateLogo} resizeMode="contain" accessibilityLabel={affiliate.name} />
                 </Pressable>
               ))}
+            </View>
+
+            <Text style={styles.sectionEyebrow}>OUTDOOR · ANY CITY</Text>
+            <View style={styles.card}>
+              <Text style={styles.cardTag}>OUTFRONT</Text>
+              <Text style={styles.cardTitle}>{OUTDOOR.title}</Text>
+              <Text style={styles.cardDesc}>{OUTDOOR.lede}</Text>
+              {OUTDOOR.formats.map(format => (
+                <Text key={format.name} style={styles.cardDesc}>{format.name}. {format.detail}</Text>
+              ))}
+              <Text style={styles.cardDesc}>{OUTDOOR.note}</Text>
+              <View style={styles.affiliateRow}>
+                {OUTDOOR.cities.map(city => (
+                  <Pressable key={city} style={styles.outlineBtn} onPress={() => bookOutdoor(city)}>
+                    <Text style={styles.outlineBtnText}>{city.toUpperCase()}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
 
             <Text style={styles.sectionEyebrow}>WHAT WE DO</Text>
