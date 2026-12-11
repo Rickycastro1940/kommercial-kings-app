@@ -2,8 +2,8 @@ import { Asset } from "expo-asset";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "lenis/react";
-import { useCallback, useEffect, useState } from "react";
-import { AFFILIATES, AUDIO_DEMOS, CONTACT, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AFFILIATES, AUDIO_DEMOS, CONTACT, LOOP, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
 import "./editorial.css";
 import { LiveHost } from "./LiveHost";
 import { WaveDemo } from "./WaveDemo";
@@ -34,6 +34,10 @@ export function EditorialSite() {
   const [cityDraft, setCityDraft] = useState("");
   const [formError, setFormError] = useState("");
   const [whatsAppWebUrl, setWhatsAppWebUrl] = useState("");
+  const [paymentsEnabled, setPaymentsEnabled] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
+  const payingRef = useRef(false);
   const [activeVideo, setActiveVideo] = useState<VideoPromoItem | null>(null);
   const featuredVideo = VIDEO_PROMOS.find((video) => video.featured) ?? VIDEO_PROMOS[0];
 
@@ -51,6 +55,21 @@ export function EditorialSite() {
         setAffiliateUris((current) => ({ ...current, [affiliate.id]: mark.uri }));
       });
     });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/checkout")
+      .then((response) => (response.ok ? response.json() : { enabled: false }))
+      .then((data) => {
+        if (!cancelled) setPaymentsEnabled(Boolean(data && data.enabled));
+      })
+      .catch(() => {
+        if (!cancelled) setPaymentsEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -153,6 +172,38 @@ export function EditorialSite() {
     setWhatsAppWebUrl(webUrl);
   };
 
+  const pay = async (offerId: string) => {
+    if (payingRef.current) return;
+    payingRef.current = true;
+    setPaying(true);
+    setPayError("");
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offerId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.url !== "string") {
+        setPayError(typeof data.error === "string" ? data.error : "Checkout is unavailable right now.");
+        payingRef.current = false;
+        setPaying(false);
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setPayError("Checkout is unavailable right now.");
+      payingRef.current = false;
+      setPaying(false);
+    }
+  };
+
+  const renderPackagePay = () => paymentsEnabled ? (
+    <button className="btn btn-solid" type="button" disabled={paying} onClick={() => pay(PACKAGE.checkoutId)}>
+      {paying ? "Opening checkout" : `Pay ${PACKAGE.price}`}
+    </button>
+  ) : null;
+
   return (
     <>
       <ScrollSync />
@@ -228,9 +279,11 @@ export function EditorialSite() {
               ))}
             </div>
             <div className="hero-actions">
-              <button className="btn btn-solid" type="button" onClick={() => inquire(PACKAGE.title)}>Book this package</button>
+              {renderPackagePay()}
+              <button className={paymentsEnabled ? "btn btn-ghost" : "btn btn-solid"} type="button" onClick={() => inquire(PACKAGE.title)}>Book this package</button>
               <a className="btn btn-ghost" href={`tel:+1${CONTACT.phonePrimary.replace(/-/g, "")}`}>Call {CONTACT.phonePrimary}</a>
             </div>
+            {payError ? <p className="error pay-status" role="alert">{payError}</p> : null}
           </div>
         </section>
 
@@ -304,6 +357,7 @@ export function EditorialSite() {
             <p className="kicker">What we do</p>
             <h2>Six ways onto <span className="accent">the air.</span></h2>
           </div>
+          <p className="help quote-note">Radio, voiceover, video, social ads, outdoor, and digital marketing are quoted for the job. The $250 audio and video package is the one you can pay for here.</p>
           {SERVICES.map((service) => (
             <article className="service reveal" key={service.id}>
               <div className="service-num">{service.number}</div>
@@ -312,7 +366,7 @@ export function EditorialSite() {
                 <div className="tag">{service.tag}</div>
               </div>
               <p>{service.description}</p>
-              <button className="text-link" type="button" onClick={() => inquire(service.title)}>Inquire</button>
+              <button className="text-link" type="button" onClick={() => inquire(service.title)}>Request a quote</button>
             </article>
           ))}
         </section>
@@ -411,9 +465,11 @@ export function EditorialSite() {
                 </p>
               ) : null}
               <div className="hero-actions">
-                <button className="btn btn-solid" type="button" onClick={sendEmail}>Send via email</button>
+                {selectedService === PACKAGE.title ? renderPackagePay() : null}
+                <button className={paymentsEnabled && selectedService === PACKAGE.title ? "btn btn-ghost" : "btn btn-solid"} type="button" onClick={sendEmail}>Send via email</button>
                 <button className="btn btn-ghost" type="button" onClick={sendWhatsApp}>WhatsApp</button>
               </div>
+              {payError && selectedService === PACKAGE.title ? <p className="error pay-status" role="alert">{payError}</p> : null}
             </form>
             <aside className="direct">
               <p className="help">Call the booth. Miami, New York, and worldwide. The same desk that cut the radio spots and the live promos.</p>
@@ -427,13 +483,13 @@ export function EditorialSite() {
           </div>
         </section>
 
-        <section className="vice">
+        <section className="loop" id="loop">
           <div>
             <p className="kicker">A Kommercial Kings project</p>
-            <h2>Meet Vice City Connect.</h2>
-            <p className="lede">A mobile-first community guide to Miami meetups, gaming culture, nightlife, and local experiences.</p>
+            <h2>{LOOP.name}.</h2>
+            <p className="lede">{LOOP.tagline}</p>
           </div>
-          <a className="btn btn-ghost" href={CONTACT.viceCityUrl} target="_blank" rel="noreferrer">Explore preview</a>
+          <a className="btn btn-ghost" href={LOOP.url} target="_blank" rel="noreferrer">Explore {LOOP.name}</a>
         </section>
       </main>
 

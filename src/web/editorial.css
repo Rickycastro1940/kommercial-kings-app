@@ -198,6 +198,11 @@ a { color: inherit; }
 .btn-ghost { background: #000; color: var(--paper); }
 
 .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+.btn:disabled { cursor: wait; opacity: 0.6; }
+.btn:disabled:hover { transform: none; box-shadow: 4px 4px 0 #000; }
+
+.quote-note { margin: -8px 0 22px; max-width: 62ch; }
+.pay-status { margin-top: 12px; }
 
 .hero-aside {
   align-self: end;
@@ -790,7 +795,7 @@ textarea { min-height: 110px; resize: vertical; }
   width: fit-content;
 }
 
-.vice {
+.loop {
   margin: 0 28px 64px;
   max-width: 1280px;
   margin-inline: auto;
@@ -803,10 +808,10 @@ textarea { min-height: 110px; resize: vertical; }
   align-items: end;
 }
 
-.vice .kicker, .vice .lede { color: #111; }
-.vice .kicker span { background: #111; color: var(--yellow); }
+.loop .kicker, .loop .lede { color: #111; }
+.loop .kicker span { background: #111; color: var(--yellow); }
 
-.vice h2 {
+.loop h2 {
   font-family: var(--display);
   font-weight: 400;
   font-size: clamp(48px, 6vw, 84px);
@@ -814,7 +819,7 @@ textarea { min-height: 110px; resize: vertical; }
   margin: 8px 0;
 }
 
-.vice .btn { box-shadow: 4px 4px 0 #111; }
+.loop .btn { box-shadow: 4px 4px 0 #111; }
 
 .footer {
   padding: 18px 28px 28px;
@@ -832,11 +837,11 @@ textarea { min-height: 110px; resize: vertical; }
 
 @media (max-width: 900px) {
   .nav-links button:not(.keep) { display: none; }
-  .package, .outdoor, .hero, .section-head, .service, .demo, .promo, .promo-lead, .avatar-layout, .book-layout, .vice, .footer {
+  .package, .outdoor, .hero, .section-head, .service, .demo, .promo, .promo-lead, .avatar-layout, .book-layout, .loop, .footer {
     grid-template-columns: 1fr;
   }
   .promo-lead { grid-column: auto; }
-  .vice, .footer { display: flex; flex-direction: column; align-items: flex-start; }
+  .loop, .footer { display: flex; flex-direction: column; align-items: flex-start; }
   .hero { padding-top: 28px; }
   .logo-frame { width: 168px; height: 78px; margin: -2px 0 -8px; box-shadow: 4px 4px 0 var(--yellow); }
   .logo { width: 290px; margin: -54px 0 0 -62px; }
