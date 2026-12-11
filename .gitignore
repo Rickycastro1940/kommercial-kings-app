@@ -1,6 +1,9 @@
 node_modules/
 .expo/
 dist/
+.env
+.env.*
+!.env.example
 web-build/
 .vercel/
 .metro-health-check*

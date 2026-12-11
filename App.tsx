@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { StatusBar } from "expo-status-bar";
-import { AFFILIATES, AUDIO_DEMOS, CONTACT, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
+import { AFFILIATES, AUDIO_DEMOS, CONTACT, LOOP, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS } from "./src/data";
 import { COLORS } from "./src/theme";
 
 type TabKey = "home" | "demos" | "promos" | "book";
@@ -230,13 +230,11 @@ export default function App() {
             <View style={styles.viceCard}>
               <Text style={styles.eyebrow}>A KOMMERCIAL KINGS PROJECT</Text>
               <Text style={styles.sectionTitle}>
-                MEET <Text style={styles.pinkText}>VICE CITY CONNECT.</Text>
+                MEET <Text style={styles.pinkText}>SOUTH FLORIDA LOOP.</Text>
               </Text>
-              <Text style={styles.bodyText}>
-                A mobile-first community guide to Miami meetups, gaming culture, nightlife, and local experiences.
-              </Text>
-              <Pressable style={styles.outlineBtn} onPress={() => Linking.openURL(CONTACT.viceCityUrl)}>
-                <Text style={styles.outlineBtnText}>EXPLORE PREVIEW ↗</Text>
+              <Text style={styles.bodyText}>{LOOP.tagline}</Text>
+              <Pressable style={styles.outlineBtn} onPress={() => Linking.openURL(LOOP.url)}>
+                <Text style={styles.outlineBtnText}>EXPLORE SOUTH FLORIDA LOOP ↗</Text>
               </Pressable>
             </View>
           </>

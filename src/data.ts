@@ -31,7 +31,6 @@ export const CONTACT = {
   phonePrimary: "954-931-3745",
   phoneSecondary: "954-931-3923",
   website: "https://kommercialkingsmedia.com",
-  viceCityUrl: "https://vicecityconnect.floot.app",
   instagram: "https://www.instagram.com/kommercialkings/",
   youtube: "https://www.youtube.com/@kommercialkings",
   facebook: "https://www.facebook.com/KommercialKings",
@@ -103,9 +102,17 @@ export const OUTDOOR = {
   cities: ["Miami", "New York", "Los Angeles", "Chicago", "Atlanta", "Dallas", "Houston", "Philadelphia"]
 } as const;
 
+export const LOOP = {
+  name: "South Florida Loop",
+  url: "https://south-florida-loop.vercel.app",
+  tagline: "Discover Local. Experience Miami. Support Broward."
+} as const;
+
 export const PACKAGE = {
   title: "Audio/Video Advertising Package",
   price: "$250",
+  // Charged amount is fixed in api/checkout.js. Other services have no price and stay quotes.
+  checkoutId: "audio-video-package",
   kicker: "Available now",
   audience: "For TV, radio, and social media advertising.",
   tiers: [
