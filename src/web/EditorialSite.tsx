@@ -5,6 +5,7 @@ import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AFFILIATES, AUDIO_DEMOS, CONTACT, LOOP, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
 import "./editorial.css";
+import { trackSectionView } from "./analytics";
 import { inquiryClientError, inquiryMailto, inquiryMessage, MAIL_FALLBACK_NOTE, SENT_NOTE, submitInquiry, type InquiryFields } from "./inquiry";
 import { LiveHost } from "./LiveHost";
 import { WaveDemo } from "./WaveDemo";
@@ -140,7 +141,9 @@ export function EditorialSite() {
   }, []);
 
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (target) trackSectionView(id);
   };
 
   const inquire = (service: string) => {

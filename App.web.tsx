@@ -1,5 +1,8 @@
 import { ReactLenis } from "lenis/react";
+import { enableWebAnalytics } from "./src/web/analytics";
 import { EditorialSite } from "./src/web/EditorialSite";
+
+enableWebAnalytics();
 
 const hasWindow = typeof window !== "undefined";
 
