@@ -5,6 +5,7 @@ import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AFFILIATES, AUDIO_DEMOS, CONTACT, LOOP, OUTDOOR, PACKAGE, SERVICES, SOCIALS, STATS, VIDEO_PROMOS, type VideoPromoItem } from "../data";
 import "./editorial.css";
+import { inquiryClientError, inquiryMailto, inquiryMessage, MAIL_FALLBACK_NOTE, SENT_NOTE, submitInquiry, type InquiryFields } from "./inquiry";
 import { LiveHost } from "./LiveHost";
 import { WaveDemo } from "./WaveDemo";
 
@@ -32,7 +33,15 @@ export function EditorialSite() {
   const [message, setMessage] = useState("");
   const [outdoorCity, setOutdoorCity] = useState("");
   const [cityDraft, setCityDraft] = useState("");
+  const [email, setEmail] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState("");
+  const [formNotice, setFormNotice] = useState("");
+  const [noticeHref, setNoticeHref] = useState("");
+  const [deliveryEnabled, setDeliveryEnabled] = useState<boolean | null>(null);
+  const formOpenedAt = useRef(Date.now());
+  const sendingRef = useRef(false);
   const [whatsAppWebUrl, setWhatsAppWebUrl] = useState("");
   const [paymentsEnabled, setPaymentsEnabled] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -66,6 +75,21 @@ export function EditorialSite() {
       })
       .catch(() => {
         if (!cancelled) setPaymentsEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/inquiry")
+      .then((response) => (response.ok ? response.json() : { enabled: false }))
+      .then((data) => {
+        if (!cancelled) setDeliveryEnabled(Boolean(data && data.enabled));
+      })
+      .catch(() => {
+        if (!cancelled) setDeliveryEnabled(false);
       });
     return () => {
       cancelled = true;
@@ -133,25 +157,75 @@ export function EditorialSite() {
     scrollTo("book");
   };
 
-  const inquiryBody = () =>
-    [
-      `Name: ${name.trim() || "Not provided"}`,
-      `Business / Event: ${business.trim() || "Not provided"}`,
-      `Interested in: ${selectedService}`,
-      ...(outdoorCity ? [`City: ${outdoorCity}`] : []),
-      `Target timeline: ${timeline.trim() || "Flexible"}`,
-      "",
-      message.trim() || "I'd like to discuss an upcoming project."
-    ].join("\n");
+  const inquiryFields = (): InquiryFields => ({
+    name,
+    email,
+    business,
+    service: selectedService,
+    timeline,
+    city: outdoorCity,
+    message,
+    honeypot,
+    startedAt: formOpenedAt.current
+  });
 
-  const sendEmail = () => {
-    if (!name.trim() || !message.trim()) {
-      setFormError("Enter your name and a note about the project.");
+  const sendEmail = async () => {
+    if (sendingRef.current) return;
+    const fields = inquiryFields();
+    const invalid = inquiryClientError(fields);
+    if (invalid) {
+      setFormError(invalid);
+      setFormNotice("");
+      setNoticeHref("");
       return;
     }
+    const href = inquiryMailto(fields);
+    if (deliveryEnabled === false) {
+      setFormError("");
+      setFormNotice(MAIL_FALLBACK_NOTE);
+      setNoticeHref(href);
+      window.setTimeout(() => {
+        window.location.href = href;
+      }, 0);
+      return;
+    }
+    sendingRef.current = true;
+    setSending(true);
     setFormError("");
-    const subject = `Project inquiry${business.trim() ? ` — ${business.trim()}` : ""}`;
-    window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(inquiryBody())}`;
+    setFormNotice("");
+    setNoticeHref("");
+    try {
+      const result = await submitInquiry(fields);
+      if (result.kind === "invalid") {
+        setFormError(result.message);
+        return;
+      }
+      if (result.kind === "mailto") {
+        setFormNotice(MAIL_FALLBACK_NOTE);
+        setNoticeHref(result.href);
+        window.setTimeout(() => {
+          window.location.href = result.href;
+        }, 0);
+        return;
+      }
+      if (result.kind === "failed") {
+        setFormError(result.message);
+        setFormNotice("You can still send it from your email app.");
+        setNoticeHref(result.href);
+        return;
+      }
+      setFormNotice(SENT_NOTE);
+      setNoticeHref("");
+      setName("");
+      setEmail("");
+      setBusiness("");
+      setTimeline("");
+      setMessage("");
+      setHoneypot("");
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
   };
 
   const sendWhatsApp = () => {
@@ -161,7 +235,7 @@ export function EditorialSite() {
       return;
     }
     setFormError("");
-    const text = `Hi Kommercial Kings!\n\n${inquiryBody()}`;
+    const text = `Hi Kommercial Kings!\n\n${inquiryMessage(inquiryFields())}`;
     const webUrl = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(text)}`;
     const appUrl = `whatsapp://send?phone=${CONTACT.whatsappNumber}&text=${encodeURIComponent(text)}`;
     const link = document.createElement("a");
@@ -427,14 +501,29 @@ export function EditorialSite() {
             <h2>Book the <span className="accent">session.</span></h2>
           </div>
           <div className="book-layout">
-            <form className="book-card" onSubmit={(event) => event.preventDefault()}>
+            <form
+              className="book-card"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                void sendEmail();
+              }}
+            >
+              <label className="hp" aria-hidden="true">
+                Leave blank
+                <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
+              </label>
               <label>
                 Your name
-                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" />
+                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" autoComplete="name" />
+              </label>
+              <label>
+                Email
+                <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@email.com" />
               </label>
               <label>
                 Business or event
-                <input value={business} onChange={(event) => setBusiness(event.target.value)} placeholder="Company, brand, or event" />
+                <input value={business} onChange={(event) => setBusiness(event.target.value)} placeholder="Company, brand, or event" autoComplete="organization" />
               </label>
               <div className="pills">
                 {SERVICE_OPTIONS.map((option) => (
@@ -457,7 +546,13 @@ export function EditorialSite() {
                 <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What are you looking to make happen?" />
               </label>
               {outdoorCity ? <p className="sent">Outdoor board in {outdoorCity}.</p> : null}
-              {formError ? <p className="error">{formError}</p> : null}
+              {formError ? <p className="error" role="alert">{formError}</p> : null}
+              {formNotice ? (
+                <p className="sent" role="status">
+                  {formNotice}
+                  {noticeHref ? <> <a href={noticeHref}>Open the email</a></> : null}
+                </p>
+              ) : null}
               {whatsAppWebUrl ? (
                 <p className="sent">
                   WhatsApp is opening for {CONTACT.phonePrimary}. If the desktop app stays closed,{" "}
@@ -466,7 +561,7 @@ export function EditorialSite() {
               ) : null}
               <div className="hero-actions">
                 {selectedService === PACKAGE.title ? renderPackagePay() : null}
-                <button className={paymentsEnabled && selectedService === PACKAGE.title ? "btn btn-ghost" : "btn btn-solid"} type="button" onClick={sendEmail}>Send via email</button>
+                <button className={paymentsEnabled && selectedService === PACKAGE.title ? "btn btn-ghost" : "btn btn-solid"} type="submit" disabled={sending}>{sending ? "Sending" : "Send via email"}</button>
                 <button className="btn btn-ghost" type="button" onClick={sendWhatsApp}>WhatsApp</button>
               </div>
               {payError && selectedService === PACKAGE.title ? <p className="error pay-status" role="alert">{payError}</p> : null}
