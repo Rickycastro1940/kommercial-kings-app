@@ -616,7 +616,7 @@ export function EditorialSite() {
         </div>
         <address>
           <span>18350 NW 2nd Avenue, Miami Gardens, FL 33169</span>
-          <a href="tel:+13053593550">(305) 359-3550</a>
+          <a href="tel:+19549313745">(954) 931-3745</a>
           <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
         </address>
       </footer>

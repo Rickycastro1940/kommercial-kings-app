@@ -155,7 +155,8 @@ function main() {
     assert.match(html, /<h1>Kommercial Kings<\/h1>/);
     assert.match(html, /Miami-area multimedia advertising agency/);
     assert.match(html, /18350 NW 2nd Avenue, Miami Gardens, FL 33169/);
-    assert.match(html, /\(305\) 359-3550/);
+    assert.match(html, /\(954\) 931-3745/);
+    assert.strictEqual(business.telephone, "+1-954-931-3745");
     assert.match(html, /voiceover production/);
     assert.match(html, /<noscript>/);
     const summaryAt = html.indexOf('id="site-summary"');
@@ -163,7 +164,8 @@ function main() {
     assert.match(html.slice(summaryAt, summaryAt + 500), /Kommercial Kings/);
     const site = fs.readFileSync(path.join(root, "src/web/EditorialSite.tsx"), "utf8");
     assert.match(site, /18350 NW 2nd Avenue, Miami Gardens, FL 33169/);
-    assert.match(site, /\(305\) 359-3550/);
+    assert.match(site, /\(954\) 931-3745/);
+    assert.match(site, /tel:\+19549313745/);
     assert.match(site, />Kommercial Kings</);
   });
 

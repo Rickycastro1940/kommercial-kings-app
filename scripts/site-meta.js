@@ -10,8 +10,8 @@ const TITLE = "Kommercial Kings | Miami Multimedia Advertising";
 const DESCRIPTION =
   "Kommercial Kings is a Miami-area multimedia advertising agency for radio, TV, video, and voiceover production.";
 const EMAIL = "kommercialkings1@gmail.com";
-const PHONE_DISPLAY = "(305) 359-3550";
-const PHONE_SCHEMA = "+1-305-359-3550";
+const PHONE_DISPLAY = "(954) 931-3745";
+const PHONE_SCHEMA = "+1-954-931-3745";
 const STREET = "18350 NW 2nd Avenue";
 const LOCALITY = "Miami Gardens";
 const REGION = "FL";
@@ -37,7 +37,7 @@ const SAME_AS = [
 const SUMMARY = [
   `${BRAND} (${LEGAL_NAME}) is a Miami-area multimedia advertising agency for radio, TV, video, and voiceover production. Radio and broadcast since 1996.`,
   `${STREET}, ${LOCALITY}, ${REGION} ${POSTAL_CODE}, ${COUNTRY}.`,
-  `Call ${PHONE_DISPLAY}. Email ${EMAIL}. The booth also answers 954-931-3745 and 954-931-3923.`,
+  `Call ${PHONE_DISPLAY}. Email ${EMAIL}. The booth also answers 954-931-3923.`,
   "Services: voiceover production, video production, social media advertising, billboard advertising, digital marketing, and brand development. Audio and video advertising package starting at $250 for TV, radio, and social media."
 ];
 
@@ -94,13 +94,6 @@ function jsonLd() {
             telephone: PHONE_SCHEMA,
             contactType: "customer service",
             email: EMAIL,
-            areaServed: "US",
-            availableLanguage: "English"
-          },
-          {
-            "@type": "ContactPoint",
-            telephone: "+1-954-931-3745",
-            contactType: "sales",
             areaServed: "US",
             availableLanguage: "English"
           },
