@@ -307,7 +307,7 @@ export function EditorialSite() {
       <main>
         <section className="hero" id="top">
           <div>
-            <p className="kicker"><span>On air</span> Miami · New York · Worldwide</p>
+            <p className="kicker"><span>Kommercial Kings</span> Miami · New York · Worldwide</p>
             <h1>
               <span className="hero-line">Make a scene.</span>
               <span className="hero-line hero-line-accent">Make it matter.</span>
@@ -610,8 +610,15 @@ export function EditorialSite() {
       )}
 
       <footer className="footer">
-        <span>Kommercial Kings Ad Agency, LLC</span>
-        <span>{CONTACT.email}</span>
+        <div className="footer-id">
+          <strong>Kommercial Kings</strong>
+          <span>Kommercial Kings Ad Agency, LLC</span>
+        </div>
+        <address>
+          <span>18350 NW 2nd Avenue, Miami Gardens, FL 33169</span>
+          <a href="tel:+13053593550">(305) 359-3550</a>
+          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+        </address>
       </footer>
     </>
   );
