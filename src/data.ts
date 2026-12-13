@@ -33,7 +33,7 @@ export const CONTACT = {
   website: "https://kommercialkingsmedia.com",
   instagram: "https://www.instagram.com/kommercialkings/",
   youtube: "https://www.youtube.com/@kommercialkings",
-  facebook: "https://www.facebook.com/KommercialKings",
+  facebook: "https://www.facebook.com/KommercialKings/",
   threads: "https://www.threads.com/@kommercialkings",
   tiktok: "https://www.tiktok.com/@kommercialkings"
 } as const;

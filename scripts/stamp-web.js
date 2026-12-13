@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { robotsTxt, sitemapXml, stampHtml } = require("./site-meta");
+const { TITLE, robotsTxt, sitemapXml, stampHtml } = require("./site-meta");
 
 const dist = path.join(__dirname, "..", "dist");
 const indexPath = path.join(dist, "index.html");
@@ -11,7 +11,7 @@ if (!fs.existsSync(indexPath)) {
 }
 
 const stamped = stampHtml(fs.readFileSync(indexPath, "utf8"));
-if (!stamped.includes("Kommercial Kings Media | Radio, Video, and Advertising in Miami")) {
+if (!stamped.includes(TITLE) || !stamped.includes('"@type":["Organization","LocalBusiness"]')) {
   console.error("Search tags were not written into dist/index.html");
   process.exit(1);
 }
