@@ -119,8 +119,9 @@ a { color: inherit; }
 
 .hero {
   display: grid;
-  grid-template-columns: 1.5fr 0.7fr;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 34px;
   padding: 48px 28px 28px;
   max-width: 1280px;
   margin: 0 auto;
@@ -151,7 +152,7 @@ a { color: inherit; }
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(84px, 12vw, 168px);
+  font-size: clamp(60px, 7.05vw, 90px);
   line-height: 0.82;
   letter-spacing: 0.01em;
 }
@@ -206,9 +207,11 @@ a { color: inherit; }
 .pay-status { margin-top: 12px; }
 
 .hero-aside {
-  align-self: end;
-  border-left: 6px solid var(--yellow);
-  padding-left: 18px;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .stat {
@@ -878,10 +881,20 @@ textarea { min-height: 110px; resize: vertical; }
   .promo-lead { grid-column: auto; }
   .loop, .footer { display: flex; flex-direction: column; align-items: flex-start; }
   .footer address { text-align: left; }
-  .hero { padding-top: 28px; }
+  .hero { padding: 22px 18px; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+  .hero-intro { display: contents; }
+  .hero .kicker { margin: 0; gap: 6px; font-size: clamp(11px, 3vw, 15px); }
+  .hero .hero-actions { order: 2; margin: 0; }
+  .hero .lede { order: 3; margin: 0; max-width: 100%; }
+  .hero .hero-aside { order: 4; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .hero .btn { font-size: clamp(17px,5.2vw,22px); }
+  .hero .stat strong { font-size: 27px; }
+  .hero .stat span { font-size: 13px; }
+  .nav { gap: 10px; padding-inline: 14px; }
+  .nav-links { gap: 10px; }
   .logo-frame { width: 168px; height: 78px; margin: -2px 0 -8px; box-shadow: 4px 4px 0 var(--yellow); }
   .logo { width: 290px; margin: -54px 0 0 -62px; }
-  .hero h1 { font-size: 78px; }
+  .hero h1 { font-size: min(14.2vw, 92px); }
   .service { gap: 8px; }
   .promo img, .promo-lead img, .stage.is-live, .stage.is-live video { height: auto; min-height: 180px; }
   .stage.is-reel { width: min(100%, 420px); }
@@ -890,4 +903,53 @@ textarea { min-height: 110px; resize: vertical; }
   .stage-line { font-size: 72px; }
   .hero-aside { border-left: 0; border-top: 6px solid var(--yellow); padding-left: 0; padding-top: 12px; }
   .outdoor-city { flex-direction: column; }
+}
+
+.spotlight { position: relative; background: #000; min-width: 0; }
+.spotlight-play, .spotlight-toggle, .spotlight-bar button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.spotlight-play { display: block; width: 100%; background: #000; }
+.spotlight-play video { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+.spotlight-play span {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font: 400 clamp(21px, 2.1vw, 29px)/1 var(--display);
+  letter-spacing: .04em;
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 16px;
+}
+.spotlight-play:hover span { background: #fff1a0; }
+.spotlight-play i { border: 8px solid transparent; border-left: 13px solid; border-right: 0; }
+.spotlight-play small { margin-left: auto; font: 700 17px/1 var(--cond); }
+.spotlight-toggle {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 40px;
+  height: 40px;
+  color: white;
+  background: rgb(0 0 0 / 68%);
+  font: 700 18px var(--sans);
+}
+.spotlight button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.spotlight-dialog { background: black; color: white; padding: 0; border: none; max-width: 96vw; max-height: 98dvh; }
+.spotlight-dialog::backdrop { background: rgba(0,0,0,.94); }
+.spotlight-dialog video { display: block; width: min(96vw, 1440px); height: min(54vw, 810px, calc(96dvh - 58px)); }
+.spotlight-bar { display: flex; align-items: center; justify-content: space-between; padding-left: 14px; }
+.spotlight-bar a { font: 700 17px var(--cond); color: var(--yellow); }
+.spotlight-bar button { padding: 12px 16px; background: transparent; color: white; font: 400 23px var(--display); }
+@media (max-width: 640px) and (orientation: portrait) {
+  .spotlight-dialog video { height: min(170.66vw, calc(96dvh - 58px)); }
+}
+@media (max-width: 370px) {
+  .nav .logo-frame { width: 140px; }
+  .nav .logo { width: 248px; margin: -45px 0 0 -54px; }
+  .nav .call-link { padding-inline: 8px; }
+  .hero .btn { padding-inline: 10px; }
 }

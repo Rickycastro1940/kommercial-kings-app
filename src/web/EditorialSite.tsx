@@ -7,6 +7,7 @@ import { AFFILIATES, AUDIO_DEMOS, CONTACT, LOOP, OUTDOOR, PACKAGE, SERVICES, SOC
 import "./editorial.css";
 import { trackSectionView } from "./analytics";
 import { inquiryClientError, inquiryMailto, inquiryMessage, MAIL_FALLBACK_NOTE, SENT_NOTE, submitInquiry, type InquiryFields } from "./inquiry";
+import { Spotlight } from "./Spotlight";
 import { LiveHost } from "./LiveHost";
 import { WaveDemo } from "./WaveDemo";
 
@@ -49,7 +50,6 @@ export function EditorialSite() {
   const [payError, setPayError] = useState("");
   const payingRef = useRef(false);
   const [activeVideo, setActiveVideo] = useState<VideoPromoItem | null>(null);
-  const featuredVideo = VIDEO_PROMOS.find((video) => video.featured) ?? VIDEO_PROMOS[0];
 
   const activate = useCallback((id: string) => setPlayingId(id), []);
   const deactivate = useCallback(() => setPlayingId(null), []);
@@ -306,7 +306,7 @@ export function EditorialSite() {
 
       <main>
         <section className="hero" id="top">
-          <div>
+          <div className="hero-intro">
             <p className="kicker"><span>Kommercial Kings</span> Miami · New York · Worldwide</p>
             <h1>
               <span className="hero-line">Make a scene.</span>
@@ -318,9 +318,9 @@ export function EditorialSite() {
             <div className="hero-actions">
               <button className="btn btn-solid" type="button" onClick={() => scrollTo("book")}>Start a project</button>
               <button className="btn btn-ghost" type="button" onClick={() => scrollTo("demos")}>Hear demos</button>
-              <button className="btn btn-ghost" type="button" onClick={() => setActiveVideo(featuredVideo)}>Play featured promo</button>
             </div>
           </div>
+          <Spotlight onWatch={() => setPlayingId(null)} />
           <aside className="hero-aside">
             {STATS.map((item) => (
               <div className="stat" key={item.value}>
