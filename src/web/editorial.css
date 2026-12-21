@@ -684,6 +684,11 @@ a { color: inherit; }
   height: 100%;
 }
 
+.stage.is-reel video {
+  object-fit: cover;
+  object-position: center center;
+}
+
 .stage-sound {
   position: absolute;
   top: 12px;

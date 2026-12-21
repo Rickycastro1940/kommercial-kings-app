@@ -54,6 +54,8 @@ export function LiveHost() {
           ref={videoRef}
           src={HOST_VIDEO}
           poster={HOST_POSTER}
+          width={1080}
+          height={1920}
           muted
           loop
           playsInline
